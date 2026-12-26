@@ -1,0 +1,8 @@
+{
+  "name": "review-reply-studio",
+  "version": "1.0.0",
+  "description": "Offline review reply + ethical review-request generator for small businesses (English & Roman Urdu)",
+  "author": "Faheem",
+  "license": "MIT",
+  "scripts": { "test": "node tests/logic.test.js" }
+}

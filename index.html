@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Reply Studio — reply to reviews, ask ethically, grow local trust</title>
+<meta name="description" content="Offline tool for small businesses: analyse customer reviews, generate star-aware replies in English and Roman Urdu, create ethical review-request messages, and track rating analytics.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <div>
+    <h1>⭐ Review Reply Studio</h1>
+    <p class="tagline">Reply to every review well, ask for reviews ethically, and watch your rating grow — built for small businesses in Lahore &amp; beyond.</p>
+  </div>
+  <button id="themeToggle" type="button" aria-pressed="false">🌙 Dark</button>
+</header>
+
+<div class="ethics" role="note">
+  <strong>Ethical guardrails — read first:</strong> This tool helps you reply to <em>real</em> reviews and politely ask <em>real</em> customers for honest ones.
+  Never buy or fake reviews, never offer rewards for positive reviews, never ask only for 5 stars, and never write a review on a customer's behalf.
+  Fake/incentivised reviews violate Google policy and can get your listing penalised or removed. Everything runs offline in your browser — no data leaves your device.
+</div>
+
+<main id="main">
+  <section aria-labelledby="dashH" class="card">
+    <h2 id="dashH">📊 Rating dashboard</h2>
+    <div id="stats" class="stats" aria-live="polite"></div>
+    <div id="distBars"></div>
+    <div id="topicList"></div>
+  </section>
+
+  <div class="grid">
+    <section aria-labelledby="addH" class="card">
+      <h2 id="addH">➕ Add a review</h2>
+      <form id="reviewForm" novalidate>
+        <label>Customer name <input id="rName" autocomplete="off" placeholder="e.g. Ahmed Raza"></label>
+        <label>Stars
+          <select id="rStars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+        </label>
+        <label>Date <input id="rDate" type="date"></label>
+        <label>Source
+          <select id="rSource"><option>Google</option><option>Facebook</option><option>Instagram</option><option>WhatsApp</option><option>Other</option></select>
+        </label>
+        <label>Review text <textarea id="rText" rows="3" required placeholder="Paste the customer's exact words…"></textarea></label>
+        <label class="check"><input id="rResponded" type="checkbox"> Already responded</label>
+        <p id="formError" class="error" role="alert"></p>
+        <button type="submit" class="primary">Add review</button>
+        <button type="button" id="sampleBtn">Load sample data</button>
+      </form>
+      <hr>
+      <h3>Import reviews</h3>
+      <p class="hint">One per line: <code>Name | 5 | review text</code> — or CSV <code>name,stars,date,source,text</code> — or a JSON array.</p>
+      <label class="sr" for="importText">Paste reviews to import</label>
+      <textarea id="importText" rows="4" placeholder="Ahmed | 5 | Excellent service, friendly staff"></textarea>
+      <button type="button" id="importBtn">Import</button>
+      <p id="importMsg" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="listH" class="card">
+      <h2 id="listH">🗂️ Reviews</h2>
+      <div class="filters">
+        <label>Filter
+          <select id="filterSel">
+            <option value="all">All</option><option value="unanswered">Unanswered</option>
+            <option value="urgent">Urgent (1–2★ unanswered)</option>
+            <option value="positive">Positive</option><option value="negative">Negative</option>
+          </select>
+        </label>
+        <label>Search <input id="searchBox" type="search" placeholder="name or words…"></label>
+      </div>
+      <ul id="reviewList" class="reviews"></ul>
+      <div class="row">
+        <button type="button" id="exportJson">Export JSON</button>
+        <button type="button" id="exportCsv">Export CSV</button>
+        <button type="button" id="clearBtn" class="danger">Clear all</button>
+      </div>
+    </section>
+  </div>
+
+  <section aria-labelledby="replyH" class="card" id="replyCard">
+    <h2 id="replyH">✍️ Reply generator</h2>
+    <p id="selectedInfo" class="hint">Select a review above to analyse it and generate replies.</p>
+    <div id="analysisBox" aria-live="polite"></div>
+    <div class="grid3">
+      <label>Business name <input id="bizName" placeholder="e.g. Cafe Noor"></label>
+      <label>Tone
+        <select id="toneSel"><option value="warm">Warm</option><option value="professional">Professional</option><option value="apologetic">Apologetic</option></select>
+      </label>
+      <label>Language
+        <select id="langSel"><option value="en">English</option><option value="roman-urdu">Roman Urdu</option></select>
+      </label>
+      <label>Contact for unhappy customers <input id="contactInfo" placeholder="e.g. WhatsApp 0300-1234567"></label>
+    </div>
+    <button type="button" id="genReplyBtn" class="primary">Generate replies</button>
+    <div id="replyOut" aria-live="polite"></div>
+    <details id="playbookBox">
+      <summary>🕊️ Negative-review de-escalation playbook</summary>
+      <ol id="playbookList"></ol>
+    </details>
+  </section>
+
+  <section aria-labelledby="reqH" class="card">
+    <h2 id="reqH">💬 Review-request message generator</h2>
+    <p class="hint">Ask every customer the same honest way — timing matters more than wording.</p>
+    <div class="grid3">
+      <label>Business name <input id="qBiz" placeholder="e.g. Cafe Noor"></label>
+      <label>Customer name <input id="qName" placeholder="optional"></label>
+      <label>Service / visit <input id="qService" placeholder="e.g. dinner, haircut, repair"></label>
+      <label>Google review link <input id="qLink" type="url" placeholder="https://g.page/r/…"></label>
+      <label>Channel
+        <select id="qChannel"><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option><option value="email">Email</option></select>
+      </label>
+      <label>Language
+        <select id="qLang"><option value="en">English</option><option value="roman-urdu">Roman Urdu</option></select>
+      </label>
+      <label>When will you send it?
+        <select id="qTiming">
+          <option value="immediately">Immediately after a great moment</option>
+          <option value="same-evening" selected>Same evening</option>
+          <option value="next-day">Next day</option>
+          <option value="after-resolution">After a problem is resolved</option>
+        </select>
+      </label>
+    </div>
+    <p id="qError" class="error" role="alert"></p>
+    <button type="button" id="genReqBtn" class="primary">Generate request messages</button>
+    <div id="reqOut" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="libH" class="card">
+    <h2 id="libH">📚 Saved response library</h2>
+    <ul id="libraryList" class="library"></ul>
+    <p id="libEmpty" class="hint">Nothing saved yet — generate a reply or request message and tap “Save”.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Review Reply Studio · Offline &amp; private (localStorage only) · Built by Faheem, Lahore · MIT License</p>
+  <p class="hint">Local SEO note: replying to reviews and steadily earning honest new ones are among the strongest signals for Google Maps visibility. Consistency beats volume spikes.</p>
+</footer>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
